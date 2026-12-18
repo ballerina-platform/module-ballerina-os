@@ -39,3 +39,4 @@ velocity.log*
 *Ballerina.lock
 
 compiler-plugin-tests/**/target
+compiler-plugin-tests/**/Dependencies.toml

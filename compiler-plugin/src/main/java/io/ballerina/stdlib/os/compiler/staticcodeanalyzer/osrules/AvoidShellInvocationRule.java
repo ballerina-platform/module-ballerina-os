@@ -20,6 +20,7 @@ package io.ballerina.stdlib.os.compiler.staticcodeanalyzer.osrules;
 
 import io.ballerina.compiler.syntax.tree.ExpressionNode;
 import io.ballerina.stdlib.os.compiler.staticcodeanalyzer.OsFunctionContext;
+import io.ballerina.stdlib.os.compiler.staticcodeanalyzer.ScanToolCompatibility;
 
 import java.util.List;
 import java.util.Locale;
@@ -43,6 +44,10 @@ import static io.ballerina.stdlib.os.compiler.staticcodeanalyzer.OSRule.AVOID_SH
  */
 public class AvoidShellInvocationRule implements OsFunctionRule {
 
+    private static final String MESSAGE = "This command runs through the shell `%s` with a command string.";
+    private static final String HINT = "Run the executable directly instead of through `%s`, and pass its "
+            + "arguments as separate list elements.";
+
     private static final Set<String> SHELL_EXECUTABLES = Set.of("sh", "bash", "zsh", "ksh", "dash", "csh", "tcsh",
             "fish", "cmd", "cmd.exe", "powershell", "powershell.exe", "pwsh", "pwsh.exe");
 
@@ -56,7 +61,8 @@ public class AvoidShellInvocationRule implements OsFunctionRule {
             return;
         }
         if (hasCommandStringFlag(context)) {
-            context.reportIssue(context.getFunctionLocation(), getRuleId());
+            String shell = ScanToolCompatibility.code(value.get());
+            context.reportIssue(context.getFunctionLocation(), getRuleId(), MESSAGE, shell, HINT, shell);
         }
     }
 

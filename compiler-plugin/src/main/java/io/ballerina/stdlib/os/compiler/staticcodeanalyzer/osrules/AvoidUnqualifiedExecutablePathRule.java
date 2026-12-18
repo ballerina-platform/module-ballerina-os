@@ -20,6 +20,7 @@ package io.ballerina.stdlib.os.compiler.staticcodeanalyzer.osrules;
 
 import io.ballerina.compiler.syntax.tree.ExpressionNode;
 import io.ballerina.stdlib.os.compiler.staticcodeanalyzer.OsFunctionContext;
+import io.ballerina.stdlib.os.compiler.staticcodeanalyzer.ScanToolCompatibility;
 
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -42,6 +43,10 @@ public class AvoidUnqualifiedExecutablePathRule implements OsFunctionRule {
      * Windows resolves {@code C:tool.exe} against that drive's current directory rather than through
      * {@code PATH}, so it is a relative path and not what this rule reports.
      */
+    private static final String MESSAGE = "`%s` is resolved through the `PATH` environment variable.";
+    private static final String HINT = "Name the executable by an absolute path instead of `%s`, or by a path "
+            + "relative to a directory the service controls.";
+
     private static final Pattern DRIVE_RELATIVE = Pattern.compile("^[A-Za-z]:");
 
     @Override
@@ -56,7 +61,8 @@ public class AvoidUnqualifiedExecutablePathRule implements OsFunctionRule {
                 .map(executable -> !executable.contains("/") && !executable.contains("\\"))
                 .orElse(false);
         if (isUnqualified) {
-            context.reportIssue(value.get().location(), getRuleId());
+            String executable = ScanToolCompatibility.code(value.get());
+            context.reportIssue(value.get().location(), getRuleId(), MESSAGE, executable, HINT, executable);
         }
     }
 

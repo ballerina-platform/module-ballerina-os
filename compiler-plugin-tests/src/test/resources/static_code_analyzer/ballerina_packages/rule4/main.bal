@@ -37,3 +37,8 @@ public function unqualifiedCommandViaVariable() returns os:Process|error {
 public function status() returns os:Process|error {
     return check os:exec({value: "git", arguments: ["status"]});
 }
+
+// The executable name is longer than the scan tool quotes, so the issue gets the message and hint of the rule
+public function runLongNamedTool() returns os:Process|error {
+    return check os:exec({value: "enterprise-reporting-quarterly-summary-generator-and-archiver-tool", arguments: []});
+}
