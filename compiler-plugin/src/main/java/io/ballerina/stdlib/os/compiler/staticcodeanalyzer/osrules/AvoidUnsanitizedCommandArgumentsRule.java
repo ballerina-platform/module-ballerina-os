@@ -19,8 +19,9 @@
 package io.ballerina.stdlib.os.compiler.staticcodeanalyzer.osrules;
 
 import io.ballerina.stdlib.os.compiler.staticcodeanalyzer.OsFunctionContext;
+import io.ballerina.stdlib.os.compiler.staticcodeanalyzer.ScanToolCompatibility;
 
-import static io.ballerina.stdlib.os.compiler.staticcodeanalyzer.OsAnalysisUtils.containsUserControlledInput;
+import static io.ballerina.stdlib.os.compiler.staticcodeanalyzer.OsAnalysisUtils.findUserControlledInput;
 import static io.ballerina.stdlib.os.compiler.staticcodeanalyzer.OsConstants.ARGUMENTS_FIELD;
 import static io.ballerina.stdlib.os.compiler.staticcodeanalyzer.OsConstants.EXEC;
 import static io.ballerina.stdlib.os.compiler.staticcodeanalyzer.OSRule.AVOID_UNSANITIZED_CMD_ARGS;
@@ -33,11 +34,16 @@ import static io.ballerina.stdlib.os.compiler.staticcodeanalyzer.OSRule.AVOID_UN
  */
 public class AvoidUnsanitizedCommandArgumentsRule implements OsFunctionRule {
 
+    private static final String MESSAGE = "Command argument `%s` comes from user input without validation.";
+    private static final String HINT = "Validate `%s` against an allow-list before passing it to the command.";
+
     @Override
     public void analyze(OsFunctionContext context) {
         context.getCommandFieldValue(ARGUMENTS_FIELD)
-                .filter(arguments -> containsUserControlledInput(arguments, context.getSemanticModel()))
-                .ifPresent(arguments -> context.reportIssue(context.getFunctionLocation(), getRuleId()));
+                .flatMap(arguments -> findUserControlledInput(arguments, context.getSemanticModel()))
+                .map(ScanToolCompatibility::code)
+                .ifPresent(input -> context.reportIssue(context.getFunctionLocation(), getRuleId(), MESSAGE, input,
+                        HINT, input));
     }
 
     @Override

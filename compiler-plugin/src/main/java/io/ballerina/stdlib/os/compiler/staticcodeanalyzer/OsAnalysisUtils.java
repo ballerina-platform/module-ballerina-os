@@ -386,15 +386,29 @@ public final class OsAnalysisUtils {
      * @return true if user-controlled input reaches the expression
      */
     public static boolean containsUserControlledInput(ExpressionNode valueExpression, SemanticModel semanticModel) {
+        return findUserControlledInput(valueExpression, semanticModel).isPresent();
+    }
+
+    /**
+     * Find the first user-controlled value in an expression: the expression itself, or an element of a list.
+     *
+     * @param valueExpression the expression to check
+     * @param semanticModel   the semantic model
+     * @return the user-controlled value, or empty if there is none
+     */
+    public static Optional<Node> findUserControlledInput(ExpressionNode valueExpression,
+                                                         SemanticModel semanticModel) {
         if (valueExpression == null) {
-            return false;
+            return Optional.empty();
         }
         if (valueExpression instanceof ListConstructorExpressionNode listConstructor) {
             return listConstructor.expressions().stream()
-                    .anyMatch(element -> isUserControlledInput(element, semanticModel));
+                    .filter(element -> isUserControlledInput(element, semanticModel))
+                    .findFirst();
         }
         return valueExpression.kind() == SyntaxKind.SIMPLE_NAME_REFERENCE
-                && isUserControlledInput(valueExpression, semanticModel);
+                && isUserControlledInput(valueExpression, semanticModel)
+                ? Optional.of(valueExpression) : Optional.empty();
     }
 
     private static boolean isInsidePublicFunction(Node node) {

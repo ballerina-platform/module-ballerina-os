@@ -2,11 +2,14 @@
   {
     "id": 1,
     "kind": "VULNERABILITY",
-    "name": "Avoid constructing system command arguments from user input without proper sanitization",
-    "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-os-1",
     "severity": "BLOCKER",
+    "name": "Avoid constructing system command arguments from user input without proper sanitization",
     "description": "A system command argument is built from user input without sanitization.",
-    "fullDescription": "When user-controlled input is used to build the arguments of a system command, an attacker can inject additional arguments or shell metacharacters and run commands of their choosing with the privileges of the service. Pass arguments as a list rather than a constructed string, and validate the input against an allow-list.",
+    "fullDescription": "When user-controlled input is used to build the arguments of a system command, an attacker can inject additional arguments or shell metacharacters and run commands of their choosing with the privileges of the service.",
+    "message": "A command argument comes from user input without validation.",
+    "hint": "Validate the input against an allow-list before passing it to the command.",
+    "remediationEffort": "MEDIUM",
+    "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-os-1",
     "tags": [
       "os",
       "injection"
@@ -19,19 +22,49 @@
       "owasp": [
         {
           "year": 2025,
-          "categories": [5]
+          "categories": [
+            5
+          ]
         }
       ]
+    },
+    "examples": {
+      "noncompliant": [
+        {
+          "code": "import ballerina/os;\n\npublic function search(string pattern) returns os:Process|error {\n    return os:exec({value: \"/usr/bin/grep\", arguments: [pattern, \"/var/data/report.txt\"]}); // Noncompliant\n}\n"
+        }
+      ],
+      "compliant": [
+        {
+          "description": "Validate the input against an allow-list before passing it to the command.",
+          "code": "import ballerina/os;\n\nfinal readonly & string[] allowedPatterns = [\"error\", \"warning\"];\n\npublic function search(string pattern) returns os:Process|error {\n    if allowedPatterns.indexOf(pattern) is () {\n        return error(\"unsupported pattern\");\n    }\n    return os:exec({value: \"/usr/bin/grep\", arguments: [pattern, \"/var/data/report.txt\"]});\n}\n"
+        }
+      ]
+    },
+    "lifecycle": {
+      "added": {
+        "distribution": "2201.12.0",
+        "scanTool": "0.5.0",
+        "library": "1.10.0"
+      }
+    },
+    "extensions": {
+      "sonar": {
+        "cleanCodeAttribute": "COMPLETE"
+      }
     }
   },
   {
     "id": 2,
     "kind": "VULNERABILITY",
-    "name": "Avoid constructing environment variables from user input without proper sanitization",
-    "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-os-2",
     "severity": "MEDIUM",
+    "name": "Avoid constructing environment variables from user input without proper sanitization",
     "description": "An environment variable value is built from user input without sanitization.",
-    "fullDescription": "Setting an environment variable from user-controlled input lets an attacker influence the behaviour of the current process and any child process it starts, including variables that change library loading or interpreter behaviour. Validate the input against an allow-list before using it.",
+    "fullDescription": "Setting an environment variable from user-controlled input lets an attacker influence the behaviour of the current process and any child process it starts, including variables that change library loading or interpreter behaviour.",
+    "message": "An environment variable is set from user input without validation.",
+    "hint": "Validate the input against an allow-list before setting it.",
+    "remediationEffort": "MEDIUM",
+    "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-os-2",
     "tags": [
       "os",
       "injection"
@@ -44,19 +77,50 @@
       "owasp": [
         {
           "year": 2025,
-          "categories": [2, 6]
+          "categories": [
+            2,
+            6
+          ]
         }
       ]
+    },
+    "examples": {
+      "noncompliant": [
+        {
+          "code": "import ballerina/os;\n\npublic function configure(string userInput) returns os:Error? {\n    check os:setEnv(\"APP_MODE\", userInput); // Noncompliant\n}\n"
+        }
+      ],
+      "compliant": [
+        {
+          "description": "Set environment variables from values the program controls. Where a caller must influence one, validate the value against the set the program expects.",
+          "code": "import ballerina/os;\n\npublic function configure(string userInput) returns error? {\n    if ![\"production\", \"staging\"].some(mode => mode == userInput) {\n        return error(\"unknown mode\");\n    }\n    check os:setEnv(\"APP_MODE\", userInput);\n}\n"
+        }
+      ]
+    },
+    "lifecycle": {
+      "added": {
+        "distribution": "2201.12.0",
+        "scanTool": "0.10.0",
+        "library": "1.10.1"
+      }
+    },
+    "extensions": {
+      "sonar": {
+        "cleanCodeAttribute": "COMPLETE"
+      }
     }
   },
   {
     "id": 3,
     "kind": "VULNERABILITY",
-    "name": "Avoid executing commands through a shell interpreter",
-    "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-os-3",
     "severity": "HIGH",
+    "name": "Avoid executing commands through a shell interpreter",
     "description": "A command is executed through a shell interpreter using a command string.",
-    "fullDescription": "Running a shell with a command string, through -c, /c, or the PowerShell equivalents, causes every argument to be re-parsed as shell syntax, so metacharacters such as ;, |, or $() are interpreted again and any value reaching the command string can run arbitrary commands with the privileges of the service. Run the executable directly and pass its arguments as separate list elements instead of building a shell command string.",
+    "fullDescription": "Running a shell with a command string, through -c, /c, or the PowerShell equivalents, causes every argument to be re-parsed as shell syntax, so metacharacters such as ;, |, or $() are interpreted again and any value reaching the command string can run arbitrary commands with the privileges of the service.",
+    "message": "This command runs through a shell interpreter with a command string.",
+    "hint": "Run the executable directly, and pass its arguments as separate list elements.",
+    "remediationEffort": "EASY",
+    "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-os-3",
     "tags": [
       "os",
       "injection"
@@ -68,19 +132,49 @@
       "owasp": [
         {
           "year": 2025,
-          "categories": [5]
+          "categories": [
+            5
+          ]
         }
       ]
+    },
+    "examples": {
+      "noncompliant": [
+        {
+          "code": "import ballerina/os;\n\npublic function listFiles() returns os:Process|error {\n    return check os:exec({value: \"/bin/sh\", arguments: [\"-c\", \"ls /var/data\"]}); // Noncompliant\n}\n"
+        }
+      ],
+      "compliant": [
+        {
+          "description": "Run the executable directly and pass its arguments as separate list elements.",
+          "code": "import ballerina/os;\n\npublic function listFiles() returns os:Process|error {\n    return check os:exec({value: \"/bin/ls\", arguments: [\"/var/data\"]});\n}\n"
+        }
+      ]
+    },
+    "lifecycle": {
+      "added": {
+        "distribution": "2201.12.0",
+        "scanTool": "0.10.0",
+        "library": "1.10.2"
+      }
+    },
+    "extensions": {
+      "sonar": {
+        "cleanCodeAttribute": "TRUSTWORTHY"
+      }
     }
   },
   {
     "id": 4,
     "kind": "VULNERABILITY",
-    "name": "Avoid executing commands resolved through the PATH environment variable",
-    "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-os-4",
     "severity": "HIGH",
+    "name": "Avoid executing commands resolved through the PATH environment variable",
     "description": "An executable is invoked by name and resolved through the PATH environment variable.",
-    "fullDescription": "A bare executable name is resolved through PATH at run time, so the program that actually executes depends on the environment the service happens to start in. Anyone able to place a file earlier in PATH, or to set PATH itself, chooses the program that runs, with the full privileges of the service. Name the executable using an absolute path, or a path relative to a directory the service controls.",
+    "fullDescription": "A bare executable name is resolved through PATH at run time, so the program that actually executes depends on the environment the service happens to start in. Anyone able to place a file earlier in PATH, or to set PATH itself, chooses the program that runs, with the full privileges of the service.",
+    "message": "The executable is resolved through the PATH environment variable.",
+    "hint": "Name the executable by an absolute path, or by a path relative to a directory the service controls.",
+    "remediationEffort": "TRIVIAL",
+    "helpUri": "https://ballerina.io/learn/scan-rules/#ballerina-os-4",
     "tags": [
       "os",
       "untrusted-search-path"
@@ -92,9 +186,36 @@
       "owasp": [
         {
           "year": 2025,
-          "categories": [5]
+          "categories": [
+            5
+          ]
         }
       ]
+    },
+    "examples": {
+      "noncompliant": [
+        {
+          "code": "import ballerina/os;\n\npublic function status() returns os:Process|error {\n    return check os:exec({value: \"git\", arguments: [\"status\"]}); // Noncompliant\n}\n"
+        }
+      ],
+      "compliant": [
+        {
+          "description": "Name the executable by an absolute path, or by a path relative to a directory the service controls.",
+          "code": "import ballerina/os;\n\npublic function status() returns os:Process|error {\n    return check os:exec({value: \"/usr/bin/git\", arguments: [\"status\"]});\n}\n"
+        }
+      ]
+    },
+    "lifecycle": {
+      "added": {
+        "distribution": "2201.12.0",
+        "scanTool": "0.10.0",
+        "library": "1.10.2"
+      }
+    },
+    "extensions": {
+      "sonar": {
+        "cleanCodeAttribute": "TRUSTWORTHY"
+      }
     }
   }
 ]

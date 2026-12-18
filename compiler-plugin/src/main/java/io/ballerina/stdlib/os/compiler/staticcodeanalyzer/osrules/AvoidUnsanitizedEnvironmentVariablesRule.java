@@ -19,6 +19,7 @@
 package io.ballerina.stdlib.os.compiler.staticcodeanalyzer.osrules;
 
 import io.ballerina.stdlib.os.compiler.staticcodeanalyzer.OsFunctionContext;
+import io.ballerina.stdlib.os.compiler.staticcodeanalyzer.ScanToolCompatibility;
 
 import static io.ballerina.stdlib.os.compiler.staticcodeanalyzer.OsAnalysisUtils.isUserControlledInput;
 import static io.ballerina.stdlib.os.compiler.staticcodeanalyzer.OsConstants.SET_ENV;
@@ -32,11 +33,17 @@ import static io.ballerina.stdlib.os.compiler.staticcodeanalyzer.OSRule.AVOID_UN
  */
 public class AvoidUnsanitizedEnvironmentVariablesRule implements OsFunctionRule {
 
+    private static final String MESSAGE = "The environment variable is set to `%s`, which comes from user input "
+            + "without validation.";
+    private static final String HINT = "Validate `%s` against an allow-list before setting it.";
+
     @Override
     public void analyze(OsFunctionContext context) {
         context.getEnvironmentValue()
                 .filter(value -> isUserControlledInput(value, context.getSemanticModel()))
-                .ifPresent(value -> context.reportIssue(context.getFunctionLocation(), getRuleId()));
+                .map(ScanToolCompatibility::code)
+                .ifPresent(value -> context.reportIssue(context.getFunctionLocation(), getRuleId(), MESSAGE, value,
+                        HINT, value));
     }
 
     @Override

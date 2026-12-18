@@ -2,79 +2,91 @@
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 19,
-      "endLine": 22,
-      "startColumn": 29,
-      "endColumn": 5
+      "startLine": 20,
+      "endLine": 23,
+      "startColumn": 30,
+      "endColumn": 6
     },
     "rule": {
       "id": "ballerina/os:2"
     },
-    "source": "BUILT_IN"
+    "source": "BUILT_IN",
+    "message": "The environment variable is set to `userInput`, which comes from user input without validation.",
+    "hint": "Validate `userInput` against an allow-list before setting it."
   },
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 32,
-      "endLine": 32,
-      "startColumn": 10,
-      "endColumn": 37
+      "startLine": 33,
+      "endLine": 33,
+      "startColumn": 11,
+      "endColumn": 38
     },
     "rule": {
       "id": "ballerina/os:2"
     },
-    "source": "BUILT_IN"
+    "source": "BUILT_IN",
+    "message": "The environment variable is set to `mode`, which comes from user input without validation.",
+    "hint": "Validate `mode` against an allow-list before setting it."
   },
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 39,
-      "endLine": 39,
-      "startColumn": 15,
-      "endColumn": 47
+      "startLine": 40,
+      "endLine": 40,
+      "startColumn": 16,
+      "endColumn": 48
     },
     "rule": {
       "id": "ballerina/os:2"
     },
-    "source": "BUILT_IN"
+    "source": "BUILT_IN",
+    "message": "The environment variable is set to `userInput`, which comes from user input without validation.",
+    "hint": "Validate `userInput` against an allow-list before setting it."
   },
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 47,
-      "endLine": 47,
-      "startColumn": 15,
-      "endColumn": 47
+      "startLine": 48,
+      "endLine": 48,
+      "startColumn": 16,
+      "endColumn": 48
     },
     "rule": {
       "id": "ballerina/os:2"
     },
-    "source": "BUILT_IN"
+    "source": "BUILT_IN",
+    "message": "The environment variable is set to `userInput`, which comes from user input without validation.",
+    "hint": "Validate `userInput` against an allow-list before setting it."
   },
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 54,
-      "endLine": 54,
-      "startColumn": 10,
-      "endColumn": 42
+      "startLine": 55,
+      "endLine": 55,
+      "startColumn": 11,
+      "endColumn": 43
     },
     "rule": {
       "id": "ballerina/os:2"
     },
-    "source": "BUILT_IN"
+    "source": "BUILT_IN",
+    "message": "The environment variable is set to `userInput`, which comes from user input without validation.",
+    "hint": "Validate `userInput` against an allow-list before setting it."
   },
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 59,
-      "endLine": 59,
-      "startColumn": 20,
-      "endColumn": 56
+      "startLine": 60,
+      "endLine": 60,
+      "startColumn": 21,
+      "endColumn": 57
     },
     "rule": {
       "id": "ballerina/os:2"
     },
-    "source": "BUILT_IN"
+    "source": "BUILT_IN",
+    "message": "The environment variable is set to `configPath`, which comes from user input without validation.",
+    "hint": "Validate `configPath` against an allow-list before setting it."
   }
 ]

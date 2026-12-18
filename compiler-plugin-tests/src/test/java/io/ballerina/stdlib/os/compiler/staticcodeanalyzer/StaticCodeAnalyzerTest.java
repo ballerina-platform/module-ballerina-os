@@ -38,6 +38,7 @@ import org.testng.annotations.Test;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -69,9 +70,10 @@ public class StaticCodeAnalyzerTest {
             JsonNode ruleNode = findRuleNode(rulesNode, rule.getId());
             Assert.assertNotNull(ruleNode, "Rule with id " + rule.getId() + " not found in rules.json");
             Assert.assertEquals(ruleNode.path("kind").asText(), VULNERABILITY.name());
-            Assert.assertEquals(ruleNode.path("description").asText(), rule.getDescription());
-            Assert.assertFalse(ruleNode.path("name").asText().isBlank(),
-                    "Rule " + rule.getId() + " is missing a name");
+            for (String field : List.of("name", "description", "message", "hint", "remediationEffort")) {
+                Assert.assertFalse(ruleNode.path(field).asText().isBlank(),
+                        "Rule " + rule.getId() + " is missing a " + field);
+            }
             Assert.assertFalse(ruleNode.path("severity").asText().isBlank(),
                     "Rule " + rule.getId() + " is missing a severity");
             Assert.assertFalse(ruleNode.path("fullDescription").asText().isBlank(),
@@ -158,6 +160,7 @@ public class StaticCodeAnalyzerTest {
      * reason.
      */
     private TestRunner scanCompilingPackage(String packageName, PrintStream printStream) {
+        lockDependencies(RESOURCE_PACKAGES_DIRECTORY.resolve(packageName));
         Project project = BuildProject.load(getEnvironmentBuilder(), RESOURCE_PACKAGES_DIRECTORY.resolve(packageName));
         TestRunner testRunner = new TestRunner(TestOptions.builder(project).setOutputStream(printStream).build());
         testRunner.performScan();
@@ -171,14 +174,36 @@ public class StaticCodeAnalyzerTest {
     }
 
     private TestRunner setupTestRunner(Path targetPackagePath, PrintStream printStream) {
+        lockDependencies(targetPackagePath);
         Project project = BuildProject.load(getEnvironmentBuilder(), targetPackagePath);
         TestOptions options = TestOptions.builder(project).setOutputStream(printStream).build();
         return new TestRunner(options);
     }
 
+    // The scan tool refuses a package whose dependencies are not locked in Dependencies.toml
+    private static void lockDependencies(Path packagePath) {
+        try {
+            Files.deleteIfExists(packagePath.resolve("Dependencies.toml"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        Project project = BuildProject.load(getEnvironmentBuilder(), packagePath);
+        project.currentPackage().getResolution();
+        project.save();
+    }
+
     private void validateRules(List<Rule> rules) {
+        JsonNode rulesNode;
+        try {
+            rulesNode = new ObjectMapper().readTree(Files.readString(JSON_RULES_FILE_PATH));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
         for (OSRule rule : OSRule.values()) {
-            Assertions.assertRule(rules, "ballerina/os:" + rule.getId(), rule.getDescription(), VULNERABILITY);
+            JsonNode ruleNode = findRuleNode(rulesNode, rule.getId());
+            Assert.assertNotNull(ruleNode, "Rule with id " + rule.getId() + " not found in rules.json");
+            Assertions.assertRule(rules, OS_RULE_PREFIX + rule.getId(), ruleNode.path("description").asText(),
+                    VULNERABILITY);
         }
     }
 
@@ -240,7 +265,7 @@ public class StaticCodeAnalyzerTest {
                         46, 46, Source.BUILT_IN);
                 break;
             case AVOID_UNQUALIFIED_EXECUTABLE_PATH:
-                Assert.assertEquals(issues.size(), 3);
+                Assert.assertEquals(issues.size(), 4);
                 Assertions.assertIssue(issues, 0, "ballerina/os:4", "main.bal",
                         21, 21, Source.BUILT_IN);
                 Assertions.assertIssue(issues, 1, "ballerina/os:4", "main.bal",
@@ -248,6 +273,9 @@ public class StaticCodeAnalyzerTest {
                 // The non-compliant example from the rule documentation
                 Assertions.assertIssue(issues, 2, "ballerina/os:4", "main.bal",
                         37, 37, Source.BUILT_IN);
+                // The executable name is longer than the scan tool quotes, so the issue gets the text of the rule
+                Assertions.assertIssue(issues, 3, "ballerina/os:4", "main.bal",
+                        42, 42, Source.BUILT_IN);
                 break;
             default:
                 Assert.fail("Unhandled rule in validateIssues: " + rule);

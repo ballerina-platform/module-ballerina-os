@@ -2,92 +2,106 @@
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 22,
-      "endLine": 25,
-      "startColumn": 30,
-      "endColumn": 6
+      "startLine": 23,
+      "endLine": 26,
+      "startColumn": 31,
+      "endColumn": 7
     },
     "rule": {
       "id": "ballerina/os:1"
     },
-    "source": "BUILT_IN"
+    "source": "BUILT_IN",
+    "message": "Command argument `cmd` comes from user input without validation.",
+    "hint": "Validate `cmd` against an allow-list before passing it to the command."
   },
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 22,
-      "endLine": 25,
-      "startColumn": 30,
-      "endColumn": 6
+      "startLine": 23,
+      "endLine": 26,
+      "startColumn": 31,
+      "endColumn": 7
     },
     "rule": {
       "id": "ballerina/os:3"
     },
-    "source": "BUILT_IN"
+    "source": "BUILT_IN",
+    "message": "This command runs through the shell `terminalPath` with a command string.",
+    "hint": "Run the executable directly instead of through `terminalPath`, and pass its arguments as separate list elements."
   },
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 35,
-      "endLine": 38,
-      "startColumn": 21,
-      "endColumn": 10
+      "startLine": 36,
+      "endLine": 39,
+      "startColumn": 22,
+      "endColumn": 11
     },
     "rule": {
       "id": "ballerina/os:1"
     },
-    "source": "BUILT_IN"
+    "source": "BUILT_IN",
+    "message": "Command argument `userInput` comes from user input without validation.",
+    "hint": "Validate `userInput` against an allow-list before passing it to the command."
   },
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 48,
-      "endLine": 51,
-      "startColumn": 21,
-      "endColumn": 10
+      "startLine": 49,
+      "endLine": 52,
+      "startColumn": 22,
+      "endColumn": 11
     },
     "rule": {
       "id": "ballerina/os:1"
     },
-    "source": "BUILT_IN"
+    "source": "BUILT_IN",
+    "message": "Command argument `userInput` comes from user input without validation.",
+    "hint": "Validate `userInput` against an allow-list before passing it to the command."
   },
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 58,
-      "endLine": 61,
-      "startColumn": 21,
-      "endColumn": 10
+      "startLine": 59,
+      "endLine": 62,
+      "startColumn": 22,
+      "endColumn": 11
     },
     "rule": {
       "id": "ballerina/os:1"
     },
-    "source": "BUILT_IN"
+    "source": "BUILT_IN",
+    "message": "Command argument `userInput` comes from user input without validation.",
+    "hint": "Validate `userInput` against an allow-list before passing it to the command."
   },
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 68,
-      "endLine": 68,
-      "startColumn": 17,
-      "endColumn": 68
+      "startLine": 69,
+      "endLine": 69,
+      "startColumn": 18,
+      "endColumn": 69
     },
     "rule": {
       "id": "ballerina/os:1"
     },
-    "source": "BUILT_IN"
+    "source": "BUILT_IN",
+    "message": "Command argument `userInput` comes from user input without validation.",
+    "hint": "Validate `userInput` against an allow-list before passing it to the command."
   },
   {
     "location": {
       "filePath": "main.bal",
-      "startLine": 76,
-      "endLine": 79,
-      "startColumn": 30,
-      "endColumn": 6
+      "startLine": 77,
+      "endLine": 80,
+      "startColumn": 31,
+      "endColumn": 7
     },
     "rule": {
       "id": "ballerina/os:1"
     },
-    "source": "BUILT_IN"
+    "source": "BUILT_IN",
+    "message": "Command argument `cmd` comes from user input without validation.",
+    "hint": "Validate `cmd` against an allow-list before passing it to the command."
   }
 ]

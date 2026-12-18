@@ -18,41 +18,22 @@
 
 package io.ballerina.stdlib.os.compiler.staticcodeanalyzer;
 
-import io.ballerina.scan.Rule;
-
-import static io.ballerina.scan.RuleKind.VULNERABILITY;
-import static io.ballerina.stdlib.os.compiler.staticcodeanalyzer.RuleFactory.createRule;
-
 /**
- * Represents static code rules specific to the Ballerina OS package.
+ * Identifies the static code rules of the Ballerina os package, which are defined in {@code rules.json}.
  */
 public enum OSRule {
-    AVOID_UNSANITIZED_CMD_ARGS(createRule(1,
-            "A system command argument is built from user input without sanitization.", VULNERABILITY)),
-    AVOID_UNSANITIZED_ENV_VARS(createRule(2,
-            "An environment variable value is built from user input without sanitization.", VULNERABILITY)),
-    AVOID_SHELL_INVOCATION(createRule(3,
-            "A command is executed through a shell interpreter using a command string.", VULNERABILITY)),
-    AVOID_UNQUALIFIED_EXECUTABLE_PATH(createRule(4,
-            "An executable is invoked by name and resolved through the PATH environment variable.", VULNERABILITY));
+    AVOID_UNSANITIZED_CMD_ARGS(1),
+    AVOID_UNSANITIZED_ENV_VARS(2),
+    AVOID_SHELL_INVOCATION(3),
+    AVOID_UNQUALIFIED_EXECUTABLE_PATH(4);
 
-    private final Rule rule;
+    private final int id;
 
-    OSRule(Rule rule) {
-        this.rule = rule;
+    OSRule(int id) {
+        this.id = id;
     }
 
     public int getId() {
-        return this.rule.numericId();
-    }
-
-    public String getDescription() {
-        return this.rule.description();
-    }
-
-    @Override
-    public String toString() {
-        return "{\"id\":" + this.getId() + ", \"kind\":\"" + this.rule.kind() + "\"," +
-                " \"description\" : \"" + this.rule.description() + "\"}";
+        return this.id;
     }
 }
