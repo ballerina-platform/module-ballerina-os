@@ -229,7 +229,7 @@ public function configure(string userInput) returns os:Error? {
 **Compliant code:**
 
 ```ballerina
-public function configure(string userInput) returns os:Error? {
+public function configure(string userInput) returns error? {
     if !["production", "staging"].some(mode => mode == userInput) {
         return error("unknown mode");
     }
