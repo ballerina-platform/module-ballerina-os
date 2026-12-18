@@ -43,7 +43,7 @@ public class AvoidUnqualifiedExecutablePathRule implements OsFunctionRule {
      * Windows resolves {@code C:tool.exe} against that drive's current directory rather than through
      * {@code PATH}, so it is a relative path and not what this rule reports.
      */
-    private static final String MESSAGE = "`%s` is resolved through the PATH environment variable.";
+    private static final String MESSAGE = "`%s` is resolved through the `PATH` environment variable.";
     private static final String HINT = "Name the executable by an absolute path instead of `%s`, or by a path "
             + "relative to a directory the service controls.";
 
